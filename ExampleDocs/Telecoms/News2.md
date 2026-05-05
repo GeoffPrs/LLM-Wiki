@@ -1,0 +1,3 @@
+PARIS — 30 AVRIL 2026
+
+Le groupe Iliad, maison-mère de Free, confirme son statut de "trublion" devenu géant européen. Alors que le marché français est en pleine ébullition, Xavier Niel vient de frapper un grand coup en s'alliant à ses rivaux historiques, Orange et Bouygues, au sein d'un consortium inédit. Ce trio est entré en négociations exclusives le 17 avril 2026 pour le rachat et le démantèlement de SFR auprès d'Altice France, une opération colossale évaluée à 20,4 milliards d'euros. Dans ce partage stratégique, Iliad devrait récupérer 31% de la valeur de l'offre, renforçant massivement sa base de clients particuliers (B2C)
