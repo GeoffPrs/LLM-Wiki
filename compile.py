@@ -1,63 +1,61 @@
 import hashlib
 import textwrap
+import re
 from pathlib import Path
 from datetime import datetime
 from chat import chat
 from ingest import append_log
 
-# Configuration
+# --- Configuration ---
 VAULT_ROOT = Path("./Vault")
 SOURCES_DIR = VAULT_ROOT / "wiki/sources"
 DRAFTS_DIR = VAULT_ROOT / "wiki/drafts"
 WIKI_DIR = VAULT_ROOT / "wiki"
+REJECTIONS_DIR = VAULT_ROOT / "wiki/rejections" 
 
 _WRITE_SYSTEM = """
 Tu es un éditeur de wiki strict. Ton but est de fusionner les nouvelles informations dans l'article existant.
-- Garde le ton encyclopédique.
-- Utilise des [[wikilinks]].
-- Si un paragraphe existe déjà, enrichis-le ou modifie-le si les nouvelles sources sont plus précises.
-- Ne répète pas les informations.
-- Ne sers-toi QUE du matériel source fourni.
+- Garde le ton encyclopédique et neutre.
+- Utilise des [[wikilinks]] pour tous les concepts importants.
+- Si un paragraphe existe déjà, enrichis-le avec les nouveaux détails.
+- Ne répète pas les informations déjà présentes dans l'article actuel.
+- Ne sers-toi QUE du matériel source fourni dans la section 'NOUVELLES INFORMATIONS'.
 """
 
-def get_mentions(concept_name: str):
-    """Parcours les fichiers sources pour trouver les mentions du concept."""
-    sources_paths = []
-    context_parts = []
+def get_rejection_feedback(concept_name):
+    """Récupère les raisons des rejets passés pour ce concept."""
+    rejection_path = REJECTIONS_DIR / f"{concept_name}.md"
+    if rejection_path.exists():
+        return rejection_path.read_text(encoding="utf-8")
+    return ""
+
+def extract_wikilinks(text):
+    """Extrait tous les concepts entre [[ ]] dans le texte."""
+    # Capture le contenu entre [[ ]] en ignorant les alias après le |
+    return set(re.findall(r"\[\[([^\]|]+)(?:\|[^\]]+)?\]\]", text))
+
+def get_already_processed_sources(existing_content):
+    """Extrait la liste des fichiers sources déjà enregistrés dans le YAML de la note."""
+    if not existing_content:
+        return set()
     
-    if not SOURCES_DIR.exists():
-        return sources_paths, ""
-
-    for f in SOURCES_DIR.glob("*.md"):
-        content = f.read_text(encoding="utf-8")
-        # On cherche si le concept est lié dans la source
-        if f"[[{concept_name}]]" in content:
-            # Chemin relatif pour le YAML (ex: raw/News_1.md)
-            # On essaie de récupérer le chemin d'origine stocké dans le frontmatter
-            rel_path = f"raw/{f.name}"
-            for line in content.splitlines():
-                if line.startswith("source_file:"):
-                    rel_path = line.split(":", 1)[1].strip()
-                    break
-            
-            sources_paths.append(rel_path)
-            
-            # Extraction du résumé pour le contexte du LLM
-            if "## Summary" in content:
-                summary = content.split("## Summary")[1].split("##")[0].strip()
-            else:
-                summary = content # Fallback
-                
-            context_parts.append(f"--- SOURCE: {f.stem} ---\n{summary}")
-
-    return sources_paths, "\n\n".join(context_parts)
+    processed = set()
+    if "sources:" in existing_content:
+        parts = existing_content.split("---")
+        if len(parts) >= 2:
+            yaml_part = parts[1]
+            for line in yaml_part.splitlines():
+                line = line.strip()
+                if line.startswith("- ") and ("raw/" in line or ".md" in line):
+                    path = line.replace("- ", "").strip()
+                    processed.add(path)
+    return processed
 
 def get_existing_content(concept_name):
-    """Récupère le contenu actuel si le fichier existe (soit en draft, soit en wiki)."""
+    """Récupère le contenu actuel (Draft prioritaire, puis Wiki)."""
     draft_path = DRAFTS_DIR / f"{concept_name}.md"
     wiki_path = WIKI_DIR / f"{concept_name}.md"
     
-    # On privilégie le draft s'il existe (travail en cours)
     if draft_path.exists():
         return draft_path.read_text(encoding="utf-8")
     if wiki_path.exists():
@@ -65,55 +63,93 @@ def get_existing_content(concept_name):
     return ""
 
 def compile_concept(concept_name: str, force: bool = False):
-    print(f"🧠 Compilation de : {concept_name}...")
+    print(f"🧠 Analyse incrémentale : {concept_name}...")
     
-    # 1. Protection contre l'écrasement (Manual Edit Protection)
-    wiki_path = WIKI_DIR / f"{concept_name}.md"
-    if wiki_path.exists() and not force:
-        print(f"⏩ Skip : {concept_name} est déjà validé. Utilise --force pour mettre à jour.")
-        return
-
-    # 2. Collecte des sources et de l'existant
-    sources_paths, context_text = get_mentions(concept_name)
+    # 1. État des lieux
     existing_article = get_existing_content(concept_name)
+    processed_sources = get_already_processed_sources(existing_article)
+    rejection_feedback = get_rejection_feedback(concept_name) 
     
-    if not sources_paths:
-        print(f"⚠️ Aucune source trouvée pour [[{concept_name}]].")
+    new_sources_paths = []
+    new_context_items = []
+    all_known_paths = list(processed_sources)
+
+    # 2. Recherche des mentions et filtrage des nouveautés
+    if not SOURCES_DIR.exists():
+        print("❌ Dossier sources introuvable.")
         return
 
-    # 3. Préparation du prompt de fusion
-    prompt = f"CONCEPT : {concept_name}\n\n"
-    if existing_article:
-        # On essaie de ne donner que le corps du texte (après le YAML) au LLM
-        body = existing_article.split("---")[-1].strip()
-        prompt += f"ARTICLE ACTUEL (corps du texte) :\n{body}\n\n"
-    
-    prompt += f"NOUVELLES SOURCES (Extraits) :\n{context_text}\n\n"
-    prompt += "Instructions : Rédige une synthèse fluide. Si l'article actuel existe, fusionne les nouvelles informations."
+    for f in SOURCES_DIR.glob("*.md"):
+        content = f.read_text(encoding="utf-8")
+        if f"[[{concept_name}]]" in content:
+            rel_path = f"raw/{f.name}"
+            for line in content.splitlines():
+                if line.startswith("source_file:"):
+                    rel_path = line.split(":", 1)[1].strip()
+                    break
+            
+            if rel_path not in processed_sources:
+                new_sources_paths.append(rel_path)
+                all_known_paths.append(rel_path)
+                
+                if "## Summary" in content:
+                    summary = content.split("## Summary")[1].split("##")[0].strip()
+                else:
+                    summary = content
+                new_context_items.append(f"--- SOURCE: {f.stem} ---\n{summary}")
 
-    # 4. Appel LLM
+    # 3. Validation
+    if not new_sources_paths:
+        print(f"✅ [[{concept_name}]] est déjà à jour avec toutes les sources disponibles.")
+        return
+
+    print(f"🆕 {len(new_sources_paths)} nouvelle(s) source(s) à intégrer.")
+
+    # 4. Construction du Prompt
+    prompt = f"CONCEPT : {concept_name}\n\n"
+
+    if rejection_feedback:
+        # On injecte le feedback en haut pour que le modèle le voie en priorité
+        prompt += f"⚠️ ATTENTION - FEEDBACK DES RÉVISIONS PRÉCÉDENTES :\n{rejection_feedback}\n"
+        prompt += "Tu DOIS impérativement corriger ces points dans la nouvelle version.\n\n"
+
+    if existing_article:
+        body = existing_article.split("---")[-1].strip()
+        prompt += f"ARTICLE ACTUEL :\n{body}\n\n"
+    
+    prompt += "NOUVELLES INFORMATIONS À AJOUTER :\n"
+    prompt += "\n\n".join(new_context_items)
+    prompt += "\n\nInstruction : Fusionne les informations. Si un feedback de rejet est présent, priorise sa résolution."
+
+    # 5. Appel au LLM
     response = chat(_WRITE_SYSTEM, prompt)
     
     if isinstance(response, dict):
-        if 'erreur' in response and 'contenu' in response:
-            synthesis = response['contenu']
-        else:
-            # Cas où il renvoie un JSON valide mais qu'on veut juste le texte
-            # On prend la première valeur trouvée ou on convertit tout en string
-            synthesis = str(response.get('summary', response))
+        synthesis = response.get('contenu', str(response))
     else:
         synthesis = response
 
-    # 5. Calcul de confiance et métadonnées
+    # 6. Génération du nouveau fichier (YAML mis à jour)
     today = datetime.now().strftime("%Y-%m-%d")
-    confidence = min(1.0, len(sources_paths) * 0.25)
+    confidence = min(1.0, len(all_known_paths) * 0.25)
     
-    sources_yaml = "\n".join([f"- {s}" for s in sources_paths])
-    sources_links = "\n".join([f"- [[{Path(s).stem}]]" for s in sources_paths])
+    # Préparation des sources
+    sources_yaml = "\n".join([f"- {s}" for s in sorted(all_known_paths)])
+    sources_links = "\n".join([f"- [[{Path(s).stem}]]" for s in sorted(all_known_paths)])
+    source_names = set(Path(s).stem for s in all_known_paths)
+
+    # Logique "See Also" : Uniquement les concepts mentionnés dans le texte
+    mentioned_concepts = extract_wikilinks(synthesis)
     
-    # See Also dynamique
-    see_also = sorted(list(set([Path(s).stem for s in sources_paths] + ["Wiki Index", "Operation Log"])))
-    see_also_links = "\n".join([f"- [[{i}]]" for i in see_also])
+    # Filtrage : On enlève les concepts qui sont déjà des sources
+    see_also_list = mentioned_concepts - source_names
+    
+    # Ajout des liens de navigation obligatoires
+    see_also_list.update([])
+    # On retire le concept lui-même s'il est cité dans le texte
+    see_also_list.discard(concept_name)
+    
+    see_also_links = "\n".join([f"- [[{i}]]" for i in sorted(list(see_also_list))])
 
     md_content = f"""---
 aliases:
@@ -139,25 +175,22 @@ updated: '{today}'
 {see_also_links}
 """
 
-    # 6. Écriture
+    # 7. Écriture finale
     DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
     out_path = DRAFTS_DIR / f"{concept_name}.md"
     out_path.write_text(md_content, encoding="utf-8")
     
-    print(f"✅ Draft mis à jour : {out_path.name}")
-    append_log("compile", f"draft updated for {concept_name} ({len(sources_paths)} sources)")
-
+    print(f"✨ Draft mis à jour : {out_path.name} (Total sources : {len(all_known_paths)})")
+    append_log("compile", f"incremental update for {concept_name} (+{len(new_sources_paths)} sources)")
 
 def run():
     import sys
-    # sys.argv sera : ['wiki', 'compile', 'Draco', 'Malfoy', '--force']
     args = sys.argv[2:] 
-    
     force = "--force" in args
     concept_parts = [a for a in args if not a.startswith("--")]
     
     if not concept_parts:
-        print("❌ Erreur : Tu dois spécifier un concept. Exemple : wiki compile Draco Malfoy")
+        print("❌ Usage : wiki compile [Nom du Concept]")
         return
 
     concept = " ".join(concept_parts)

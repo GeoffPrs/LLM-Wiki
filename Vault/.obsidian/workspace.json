@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "wiki/drafts/Harry Potter.md",
+                "file": "wiki/log.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Harry Potter"
+              "title": "log"
             }
           }
         ]
@@ -185,16 +185,30 @@
   },
   "active": "434252794e32c8d5",
   "lastOpenFiles": [
-    "wiki/Harry Potter.md",
-    "wiki/index.md",
-    "wiki/drafts/Harry Potter.md",
+    "wiki/Hedwige.md",
+    "wiki/drafts/Hedwige.md",
+    "operation_log.md",
+    "wiki/rejections/Hedwige.md",
+    "wiki/log.md",
+    "retourneur de temps.md",
+    "wiki/Hermione Granger.md",
+    "wiki/sources/maisons_rules.md",
+    "raw/maisons_rules.md",
+    "wiki/rejections",
+    "wiki/Rejections",
+    "Rejections",
+    "New folder",
+    "wiki/sources/harry.md",
+    "wiki/drafts/Hermione Granger.md",
     "wiki/sources/harry2.md",
+    "wiki/sources/harry3.md",
+    "wiki/sources/hermione.md",
+    "wiki/Harry Potter.md",
+    "wiki/drafts/Harry Potter.md",
+    "wiki/index.md",
     "raw/harry2.md",
     "Harry Potter.md",
     "harry2.md",
-    "operation_log.md",
-    "wiki/sources/harry.md",
-    "wiki/log.md",
     "raw/harry - Copy.md",
     "Voldemort.md",
     "wiki/drafts"
