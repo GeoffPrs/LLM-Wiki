@@ -41,13 +41,13 @@ def get_wikipedia_content(page_title, lang="fr"):
         return None
 
 # Test sur vos entreprises cibles
-companies = ["Orange_(entreprise)", "Bouygues"]
+companies = ["Iliad"]
 for company in companies:
     print(f"Récupération de {company}...")
     content = get_wikipedia_content(company)
     if content:
         # On nettoie le nom du fichier pour éviter les problèmes de caractères
         filename = company.replace("(", "").replace(")", "").replace("/", "_")
-        with open(f"./Vault/raw/{filename}.txt", "w", encoding="utf-8") as f:
+        with open(f"./Vault/doc_brut/{filename}.txt", "w", encoding="utf-8") as f:
             f.write(content)
         print(f"✅ Sauvegardé : {filename}.txt")
