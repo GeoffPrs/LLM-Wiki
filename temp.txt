@@ -1,0 +1,31 @@
+import requests
+
+def get_wikipedia_content(page_title, lang="fr"):
+    # URL de l'API Wikipedia
+    url = f"https://{lang}.wikipedia.org/w/api.php"
+    
+    # Paramètres pour obtenir le texte clair (plaintext)
+    params = {
+        "action": "query",
+        "format": "json",
+        "titles": page_title,
+        "prop": "extracts",
+        "explaintext": True,  # Récupère du texte brut au lieu du HTML
+    }
+    
+    response = requests.get(url, params=params)
+    data = response.json()
+    
+    # Extraction du contenu
+    page_id = next(iter(data["query"]["pages"]))
+    if page_id == "-1":
+        return None
+    
+    return data["query"]["pages"][page_id]["extract"]
+
+# Exemple d'usage
+for company in ["Orange_(entreprise)", "Bouygues"]:
+    content = get_wikipedia_content(company)
+    if content:
+        with open(f"./Vault/raw/{company}.txt", "w", encoding="utf-8") as f:
+            f.write(content)

@@ -10,7 +10,7 @@ SOURCES_DIR = Path("./Vault/wiki/sources")
 
 # MODIFICATION DU PROMPT : On ajoute l'instruction pour les [[wikilinks]]
 SYSTEM_PROMPT = """
-Tu es un analyste expert. Analyse le texte fourni et réponds EXCLUSIVEMENT au format JSON.
+Tu es un analyste expert. Analyse le texte fourni et réponds EXCLUSIVEMENT au format JSON, sans les json tags.
 Instructions de formatage :
 - "summary": Un résumé factuel. Tu DOIS impérativement entourer chaque concept clé, lieu, organisation ou personne par des doubles crochets (ex: [[Harry Potter]], [[Poudlard]]).
 - "concepts": Une liste simple (sans crochets ici) des 3 à 5 entités principales.

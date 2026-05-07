@@ -98,9 +98,9 @@ def run():
             res_text = response.get('contenu', response) if isinstance(response, dict) else response
             
             # Action : RECHERCHE
-            print('🧠 ACTION RECHERCHE')
             search_match = re.search(r"ACTION:\s*RECHERCHE\s*(\[.*\])", res_text)
             if search_match:
+                print('🧠 ACTION RECHERCHE')
                 try:
                     requested = json.loads(search_match.group(1).replace("'", '"'))
                     added = False
