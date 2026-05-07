@@ -18,6 +18,10 @@ Hermione [[Granger]] est une sorcière brillante de la génération actuelle à 
 ## Concepts
 - [[Hermione Granger]]
 - [[Gryffondor]]
+- [[S.A.L.E.]]
+- [[elfes de maison]]
+- [[retourneur de temps]]
+
 ## Source Info
 - **Quality:** high
 - **Raw file:** raw/hermione.md

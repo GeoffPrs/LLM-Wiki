@@ -1,12 +1,12 @@
 ---
 aliases: []
-created: '2026-05-06'
+created: 2026-05-06
 quality: high
 source_file: raw/maisons_rules.md
 source_url: Source à préciser
 status: published
 tags:
-- source
+  - source
 title: maisons_rules
 ---
 

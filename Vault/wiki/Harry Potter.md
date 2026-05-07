@@ -1,12 +1,10 @@
 ---
 aliases:
 - Harry Potter
-confidence: 0.75
 created: '2026-05-06'
 sources:
+- raw/draco.md
 - raw/harry.md
-- raw/harry2.md
-- raw/harry3.md
 status: published
 tags:
 - concept
@@ -15,27 +13,18 @@ title: Harry Potter
 updated: '2026-05-06'
 ---
 
-[[Harry Potter]] est un élève de la maison [[Gryffondor]] célèbre pour avoir survécu à [[Voldemort]]. Ses meilleurs amis sont [[Ron Weasley]] et [[Hermione Granger]], et il possède un hibou nommé [[Hedwige]]. Il entretient également un grand intérêt pour les [[cerf-volants]]. Il s'est rendu au mariage du [[Hagrid]], ce qui constitue un [[événement majeur]].
+[[Harry Potter]], élève de la maison [[Gryffondor]], est célèbre pour avoir survécu à [[Voldemort]]. Ses meilleurs amis sont [[Ron Weasley]] et [[Hermione Granger]], et il possède un hibou nommé [[Hedwige]]. Il entretient une rivalité féroce avec [[Draco Malefoy]], membre éminent de la maison [[Serpentard]], dont le père est [[Lucius Malefoy]]. Cette antagonisme remonte à leur première année.
 
 ## Sources
+- [[draco]]
 - [[harry]]
-- [[harry2]]
-- [[harry3]]
 
 ## See Also
-- [[Operation Log]]
-- [[Wiki Index]]
-- [[harry]]
-- [[harry2]]
-
-## Sources
-- [[harry]]
-- [[harry2]]
-- [[harry3]]
-
-## See Also
-- [[Operation Log]]
-- [[Wiki Index]]
-- [[harry]]
-- [[harry2]]
-- [[harry3]]
+- [[Draco Malefoy]]
+- [[Gryffondor]]
+- [[Hedwige]]
+- [[Hermione Granger]]
+- [[Lucius Malefoy]]
+- [[Ron Weasley]]
+- [[Serpentard]]
+- [[Voldemort]]

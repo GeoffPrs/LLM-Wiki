@@ -1,9 +1,9 @@
 {
-  "collapse-filter": true,
+  "collapse-filter": false,
   "search": "",
   "showTags": false,
   "showAttachments": false,
-  "hideUnresolved": false,
+  "hideUnresolved": true,
   "showOrphans": true,
   "collapse-color-groups": false,
   "colorGroups": [
@@ -22,14 +22,28 @@
       }
     },
     {
+      "query": "path:wiki/drafts  ",
+      "color": {
+        "a": 1,
+        "rgb": 7426784
+      }
+    },
+    {
+      "query": "path:wiki/rejections  ",
+      "color": {
+        "a": 1,
+        "rgb": 3278342
+      }
+    },
+    {
       "query": "path:wiki  ",
       "color": {
         "a": 1,
-        "rgb": 11657298
+        "rgb": 7462994
       }
     }
   ],
-  "collapse-display": true,
+  "collapse-display": false,
   "showArrow": false,
   "textFadeMultiplier": 0,
   "nodeSizeMultiplier": 1,
@@ -39,6 +53,6 @@
   "repelStrength": 10,
   "linkStrength": 1,
   "linkDistance": 250,
-  "scale": 1,
+  "scale": 1.2464980664649847,
   "close": true
 }

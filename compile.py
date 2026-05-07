@@ -131,7 +131,6 @@ def compile_concept(concept_name: str, force: bool = False):
 
     # 6. Génération du nouveau fichier (YAML mis à jour)
     today = datetime.now().strftime("%Y-%m-%d")
-    confidence = min(1.0, len(all_known_paths) * 0.25)
     
     # Préparation des sources
     sources_yaml = "\n".join([f"- {s}" for s in sorted(all_known_paths)])
@@ -154,7 +153,6 @@ def compile_concept(concept_name: str, force: bool = False):
     md_content = f"""---
 aliases:
 - {concept_name}
-confidence: {confidence}
 created: '{today}'
 sources:
 {sources_yaml}

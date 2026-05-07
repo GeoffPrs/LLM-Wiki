@@ -3,6 +3,7 @@ import difflib
 import re
 from pathlib import Path
 from datetime import datetime
+from ingest import update_index
 
 # --- Configuration ---
 VAULT_ROOT = Path("./Vault")
@@ -10,6 +11,7 @@ DRAFTS_DIR = VAULT_ROOT / "wiki/drafts"
 WIKI_DIR = VAULT_ROOT / "wiki"
 REJECTIONS_DIR = VAULT_ROOT / "wiki/rejections"
 LOG_FILE = VAULT_ROOT / "wiki/log.md"
+INDEX_FILE = VAULT_ROOT / "wiki/index.md"
 
 def append_log(action, message):
     """Enregistre les actions dans le log central."""
@@ -48,9 +50,6 @@ def approve_draft(draft_path):
     
     # Nettoyage
     draft_path.unlink()
-    rejection_file = REJECTIONS_DIR / f"{draft_path.stem}.md"
-    if rejection_file.exists():
-        rejection_file.unlink()
     
     print(f"\n✅ Approuvé : {draft_path.name} est maintenant officiel.")
     append_log("review", f"Approved and published: {draft_path.stem}")
@@ -80,6 +79,48 @@ def reject_draft(draft_path):
     
     print(f"✅ Rejet consigné. Le feedback sera réinjecté au prochain 'compile'.")
     return True
+
+from datetime import datetime
+from pathlib import Path
+
+def update_index():
+    index_path = Path(INDEX_FILE)
+    wiki_dir = WIKI_DIR 
+    
+    # Liste noire des fichiers à ignorer
+    exclude = {"index.md", "index_temp.md", "log.md"}
+    
+    # 1. Lister les fichiers .md et extraire leur nom (stem)
+    all_concepts = []
+    if wiki_dir.exists():
+        for f in sorted(wiki_dir.glob("*.md")):
+            if f.name not in exclude:
+                all_concepts.append(f.stem)
+
+    # 2. Préparation des données
+    today = datetime.now().strftime("%Y-%m-%d")
+    # On s'assure que c'est trié par ordre alphabétique
+    concepts_formatted = "\n".join([f"- [[{c}]]" for c in sorted(all_concepts)])
+
+    # 3. Écriture du fichier
+    index_content = f"""---
+tags:
+- meta
+- index
+title: Wiki Index
+updated: '{today}'
+---
+
+# Wiki Index
+
+## Concepts
+{concepts_formatted}
+"""
+
+    index_path.write_text(index_content, encoding="utf-8")
+    
+    print(f"📝 Index mis à jour : {index_path} ({len(all_concepts)} concepts)")
+
 
 def display_draft(draft_path):
     """Affiche le contenu du draft pour examen."""
@@ -127,6 +168,7 @@ def run():
                 action = input(f"\nAction pour '{selected_draft.stem}' -> [A]pprouver, [R]ejeter, [S]uivant : ").lower()
                 if action == 'a':
                     approve_draft(selected_draft)
+                    update_index()
                 elif action == 'r':
                     reject_draft(selected_draft)
             else:

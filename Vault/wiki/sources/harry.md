@@ -1,6 +1,6 @@
 ---
 aliases: []
-created: '2026-05-04'
+created: '2026-05-06'
 quality: high
 source_file: raw/harry.md
 source_url: Source à préciser
@@ -25,4 +25,4 @@ Le texte décrit [[Harry Potter]], un élève de la maison [[Gryffondor]] célè
 ## Source Info
 - **Quality:** high
 - **Raw file:** raw/harry.md
-- **Ingested:** 2026-05-04
+- **Ingested:** 2026-05-06
