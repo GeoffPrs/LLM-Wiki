@@ -2,6 +2,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 from chat import chat 
+import re
 import textwrap
 
 # Configuration des dossiers
@@ -13,11 +14,14 @@ SYSTEM_PROMPT = """
 Tu es un analyste expert. Analyse le texte fourni et réponds EXCLUSIVEMENT au format JSON, sans les json tags.
 Instructions de formatage :
 - "summary": Un résumé factuel. Tu DOIS impérativement entourer chaque concept clé, lieu, organisation ou personne par des doubles crochets (ex: [[Harry Potter]], [[Poudlard]]).
-- "concepts": Une liste simple (sans crochets ici) des 3 à 5 entités principales.
-- "quality": Une évaluation (high, medium, ou low).
 
 RÈGLE CRITIQUE : N'utilise que les informations du texte. Pas de connaissances externes.
 """
+
+def extract_wikilinks(text):
+    """Extrait tous les concepts entre [[ ]] dans le texte."""
+    # Capture le contenu entre [[ ]] en ignorant les alias après le |
+    return set(re.findall(r"\[\[([^\]|]+)(?:\|[^\]]+)?\]\]", text))
 
 def ingest_file(file_path: Path):
     # 1. Lecture du fichier brut
@@ -42,13 +46,14 @@ def ingest_file(file_path: Path):
     rel_path = f"raw/{file_path.name}"
     
     # Création de la liste de concepts pour la section dédiée
-    concepts_list = "\n".join([f"- [[{c}]]" for c in concepts])
+    concepts_list = extract_wikilinks(summary)
+    concepts_list.update([])
+    concepts_list = "\n".join([f"- [[{i}]]" for i in sorted(list(concepts_list))])
 
     # 3. Construction du contenu Markdown (Aligné à gauche pour le YAML)
     md_content = f"""---
 aliases: []
 created: '{today}'
-quality: {quality}
 source_file: {rel_path}
 source_url: Source à préciser
 status: published
@@ -66,7 +71,6 @@ title: {title}
 {concepts_list}
 
 ## Source Info
-- **Quality:** {quality}
 - **Raw file:** {rel_path}
 - **Ingested:** {today}"""
 
